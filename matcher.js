@@ -1,32 +1,40 @@
-const Fuse = require("fuse.js");
-
 function matchBrand(input, brands) {
-  if (!input || !brands.length) return { matched: null, confidence: 0 };
+  let bestMatch = null;
+  let bestScore = 0;
 
-  const options = {
-    includeScore: true,
-    keys: ["normalized"],
-    threshold: 0.4, // Adjust this: 0.0 is perfect match, 1.0 is loose
-  };
+  // Normalize input: remove spaces to count only letters
+  const cleanInput = input.toLowerCase().replace(/\s/g, "");
 
-  const fuse = new Fuse(brands, options);
-  const results = fuse.search(input);
+  for (const brand of brands) {
+    // Normalize brand: remove spaces to get the total "Target" length
+    const cleanBrand = brand.normalized.toLowerCase().replace(/\s/g, "");
+    
+    if (cleanBrand.length === 0) continue;
 
-  if (results.length > 0) {
-    const bestResult = results[0];
-    // Fuse score: 0 is a perfect match, 1 is a total mismatch. 
-    // We invert it so 1.0 is a perfect match for your resolveBrand logic.
-    const confidence = 1 - bestResult.score;
+    // 1. Count unique character matches
+    let matchCount = 0;
+    let tempInput = cleanInput;
 
-    return {
-      matched: bestResult.item,
-      confidence: confidence
-    };
+    for (const char of cleanBrand) {
+      if (tempInput.includes(char)) {
+        matchCount++;
+        // Remove the letter from tempInput so it isn't used for a double match
+        tempInput = tempInput.replace(char, "");
+      }
+    }
+
+    // 2. Score = Matches / Total Length of the Database Brand
+    const score = matchCount / cleanBrand.length;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = brand;
+    }
   }
 
   return {
-    matched: null,
-    confidence: 0
+    matched: bestMatch,
+    confidence: bestScore
   };
 }
 
