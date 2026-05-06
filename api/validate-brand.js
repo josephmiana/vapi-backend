@@ -21,7 +21,7 @@ function resolveBrand(matchResult) {
 
   if (confidence >= 0.9) {
     action = "auto_accept";
-  } else if (confidence >= 0.7) {
+  } else if (confidence >= 0.6) {
     action = "confirm_with_user";
   } else {
     action = "re_prompt";
