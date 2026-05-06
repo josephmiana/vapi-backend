@@ -31,7 +31,7 @@ function resolveBrand(matchResult) {
     brand_resolved: confidence >= 0.7 && !!brandName,
     brand_name: brandName, // ✅ ORIGINAL brand name
     confidence,
-    action
+    action,
   };
 }
 
@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
 
     const brands = rawBrands.map((brand) => ({
       original: brand,
-      normalized: normalize(brand)
+      normalized: normalize(brand),
     }));
 
     // 🔍 Match using normalized values
@@ -65,9 +65,14 @@ module.exports = async (req, res) => {
     const resolved = resolveBrand(matchResult);
 
     return res.status(200).json(resolved);
-
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: "Server error" });
+    console.error("🔥 FULL ERROR:", err);
+
+    return res.status(500).json({
+      error: "Server error",
+      message: err.message,
+      stack: err.stack,
+    });
   }
 };
