@@ -1,27 +1,28 @@
 const Fuse = require("fuse.js");
 
 function matchBrand(input, brands) {
-  const fuse = new Fuse(brands, {
-    includeScore: true,
-    threshold: 0.4,
-  });
+  let bestMatch = null;
+  let bestScore = 0;
 
-  const result = fuse.search(input);
+  for (const brand of brands) {
+    const score = similarity(input, brand.normalized);
 
-  if (!result.length) {
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = brand;
+    }
+  }
+
+  if (!bestMatch) {
     return {
       matched: null,
-      confidence: 0,
+      confidence: 0
     };
   }
 
-  const best = result[0];
-
   return {
-    matched: {
-      name: best.item,
-    },
-    confidence: 1 - best.score,
+    matched: bestMatch,
+    confidence: bestScore
   };
 }
 
